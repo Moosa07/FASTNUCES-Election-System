@@ -16,17 +16,18 @@ typedef struct { int id; char username[MAX_USERNAME]; char passwordHash[65]; cha
 typedef struct { int id; char name[MAX_NAME]; char party[MAX_PARTY]; char position[MAX_POSITION]; int voteCount; } Candidate;
 typedef struct { int id; int voterId; int candidateId; char timestamp[32]; } Vote;
 
-void app_init(void);
-void app_shutdown(void);
+int app_init(void);
+int app_shutdown(void);
 int app_login(const char *username, const char *password);
 int app_register_voter(const char *username, const char *password, const char *fullName);
 int app_register_candidate(const char *name, const char *party, const char *position);
 int app_cast_vote(int voterId, int candidateId);
-void app_refresh(void);
+int app_refresh(void);
+bool app_current_user_is_admin(void);
 
 bool election_is_open(void);
-void election_set_open(bool open);
-void election_reset(void);
+bool election_set_open(bool open);
+bool election_reset(void);
 
 int data_load(void);
 int data_save(void);

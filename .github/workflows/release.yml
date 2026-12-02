@@ -1,0 +1,62 @@
+name: Build and release Windows application
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install GCC and Make
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: mingw-w64-ucrt-x86_64-gcc make
+
+      - name: Build and test
+        shell: msys2 {0}
+        run: make clean test all CC=gcc
+
+      - name: Package executable and checksum
+        shell: msys2 {0}
+        run: |
+          mkdir -p dist
+          cp build/election.exe dist/fastnuces-election-system-windows-x64.exe
+          cd dist
+          sha256sum fastnuces-election-system-windows-x64.exe > SHA256SUMS.txt
+
+      - name: Upload Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: fastnuces-election-system-windows-x64
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 1
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download Windows build
+        uses: actions/download-artifact@v4
+        with:
+          name: fastnuces-election-system-windows-x64
+          path: dist
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
+          fail_on_unmatched_files: true
