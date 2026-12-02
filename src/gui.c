@@ -1,5 +1,6 @@
 #include "app.h"
 #include <commctrl.h>
+#include <stdio.h>
 
 #define ID_LOGIN 1001
 #define ID_REGISTER 1002
@@ -87,5 +88,10 @@ static LRESULT CALLBACK WindowProc(HWND h,UINT msg,WPARAM wp,LPARAM lp){
 int gui_run(HINSTANCE instance,int nCmdShow){
     InitCommonControls();WNDCLASSA wc={0};wc.lpfnWndProc=WindowProc;wc.hInstance=instance;wc.lpszClassName="FastElectionClass";wc.hCursor=LoadCursor(NULL,IDC_ARROW);wc.hbrBackground=(HBRUSH)(COLOR_WINDOW+1);RegisterClassA(&wc);
     g_main=CreateWindowExA(0,"FastElectionClass","FAST-NUCES Election System - Demo",WS_OVERLAPPEDWINDOW&~WS_THICKFRAME&~WS_MAXIMIZEBOX,CW_USEDEFAULT,CW_USEDEFAULT,800,700,NULL,NULL,instance,NULL);
-    if(!g_main)return 1;ShowWindow(g_main,nCmdShow);UpdateWindow(g_main);MSG msg;while(GetMessageA(&msg,NULL,0,0)>0){TranslateMessage(&msg);DispatchMessageA(&msg);}return (int)msg.wParam;
+    if(!g_main)return 1;
+    ShowWindow(g_main,nCmdShow);
+    UpdateWindow(g_main);
+    MSG msg;
+    while(GetMessageA(&msg,NULL,0,0)>0){TranslateMessage(&msg);DispatchMessageA(&msg);}
+    return (int)msg.wParam;
 }
